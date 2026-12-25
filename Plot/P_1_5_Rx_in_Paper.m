@@ -1,0 +1,54 @@
+resultFile = '..\Data\Rx_noiseExpected_phaseMC.mat';
+if ~isfile(resultFile)
+    error('Plot:MissingCorrectedData', ...
+        'Run the corrected Rx simulation before plotting: %s', resultFile);
+end
+load(resultFile)
+CRLB_mean_1 = mean(CRLB, 4);
+CRLB_mean_2 = mean(CRLB_mean_1, 3);
+P_mean = mean(P, 4);
+P_sum = sum(P_mean,3);
+%% Set figure properties
+set(0,'defaultfigurecolor','w')
+
+%% Create figure with tiled layout
+figure;
+t = tiledlayout(1, 2, 'TileSpacing', 'Compact', 'Padding', 'Compact');
+
+%% 1. CRLB Subplot
+nexttile; hold on; box on; grid on;
+set(gca,'FontName','Times New Roman','FontSize',16);
+
+ylabel('CRLB [rad^2]');
+set(gca, 'YScale', 'log');
+
+p1  = plot(N_rxs, CRLB_mean_2(1,:), 'LineStyle', '-', 'Marker', 'o', 'Color', 'r', 'LineWidth', 3);
+p2  = plot(N_rxs, CRLB_mean_2(2,:), 'LineStyle', '-', 'Marker', 'o', 'Color', 'g', 'LineWidth', 3);
+p3  = plot(N_rxs, CRLB_mean_2(3,:), 'LineStyle', '-', 'Marker', 'o', 'Color', 'b', 'LineWidth', 3);
+p4  = plot(N_rxs, CRLB_mean_2(4,:), 'LineStyle', '-', 'Marker', 'o', 'Color', 'm', 'LineWidth', 3);
+p5  = plot(N_rxs, CRLB_mean_2(5,:), 'LineStyle', '--', 'Marker', 'o', 'Color', 'c', 'LineWidth', 3);
+
+%% 2. Power Subplot
+nexttile; hold on; box on; grid on;
+set(gca,'FontName','Times New Roman','FontSize',16);
+
+ylabel('Power [dBm]');
+set(gca, 'YScale', 'linear')
+
+p6  = plot(N_rxs, 10*log10(P_sum(1,:)/0.001), 'LineStyle', '-', 'Marker', 'o', 'Color', 'r', 'LineWidth', 3);
+p7  = plot(N_rxs, 10*log10(P_sum(2,:)/0.001), 'LineStyle', '-', 'Marker', 'o', 'Color', 'g', 'LineWidth', 3);
+p8  = plot(N_rxs, 10*log10(P_sum(3,:)/0.001), 'LineStyle', '-', 'Marker', 'o', 'Color', 'b', 'LineWidth', 3);
+p9  = plot(N_rxs, 10*log10(P_sum(4,:)/0.001), 'LineStyle', '-', 'Marker', 'o', 'Color', 'm', 'LineWidth', 3);
+p10 = plot(N_rxs, 10*log10(P_sum(5,:)/0.001), 'LineStyle', '--', 'Marker', 'o', 'Color', 'c', 'LineWidth', 3);
+
+legend([p6, p7, p8, p9, p10], {
+    'S-1',...
+    'S-2',...
+    'S-3',...
+    'S-4',...
+    'S-5'},...
+    'Interpreter', 'tex', 'NumColumns', 1, 'FontSize', 16, 'FontName', 'Times New Roman');
+
+
+%% Common X Label
+xlabel(t, 'Number of Rx Antennas', 'FontSize', 16, 'FontName', 'Times New Roman');

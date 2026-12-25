@@ -1,0 +1,8 @@
+/Data/
+/Backup/
+*.mat
+*.fig
+*.pdf
+!/Fig/*.pdf
+*.asv
+*.m~
